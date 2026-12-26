@@ -1,5 +1,5 @@
 (function() {
-  const SUPABASE_URL = 'https://supabase.co';
+  const SUPABASE_URL = 'https://' + 'fslryzhavftwumwglek.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_jVpCDZUMgS40S5awrGFGsg_rLQ1QzJb';
 
   const origSetItem = localStorage.setItem.bind(localStorage);
@@ -9,7 +9,6 @@
     if (!window.supabase) return;
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    // 1. Ambil data terbaru dari Supabase saat halaman dibuka
     try {
       const { data, error } = await sb.from('app_storage').select('key, value');
       if (!error && data && data.length > 0) {
@@ -30,7 +29,6 @@
       console.error('Gagal memuat data cloud:', e);
     }
 
-    // 2. Otomatis kirim ke Supabase setiap kali ada data disimpan/diubah
     localStorage.setItem = function(key, value) {
       origSetItem(key, value);
       sb.from('app_storage').upsert({
