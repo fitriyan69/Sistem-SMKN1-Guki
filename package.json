@@ -1,0 +1,23 @@
+{
+  "name": "data-sekolah-smkn1gk",
+  "version": "1.0.0",
+  "description": "Data Siswa dan Guru SMK Negeri 1 Gunung Kijang",
+  "author": "SMK Negeri 1 Gunung Kijang",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "buat-exe": "electron-builder --win portable --x64"
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.0.0"
+  },
+  "build": {
+    "appId": "id.sch.smkn1gunungkijang.data",
+    "productName": "Data Sekolah SMKN1GK",
+    "files": ["main.js", "login.html", "dashboard.html", "style.css", "app.js", "icon.ico", "logo.png"],
+    "win": {
+      "icon": "icon.ico"
+    }
+  }
+}

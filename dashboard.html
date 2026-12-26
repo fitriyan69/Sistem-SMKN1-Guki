@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Dashboard - SMK Negeri 1 Gunung Kijang</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="sidebar no-print">
+  <div class="brand">
+    <img src="logo.png" alt="Logo" onerror="this.style.display='none'">
+    <h3>SMKN 1 GUNUNG KIJANG</h3>
+  </div>
+  <div class="profile-box">
+    <img id="fotoAdminSide" src="logo.png" alt="Admin">
+    <div class="profile-info">
+      <b id="namaAdminSide">Admin</b>
+      <div class="profile-actions">
+        <button type="button" id="btnEditProfilAdmin">Edit profil</button>
+      </div>
+    </div>
+  </div>
+  <ul class="menu">
+    <li><button type="button" class="nav-btn active" data-view="dashboard">🏠 Dashboard</button></li>
+    <li><button type="button" class="nav-btn" data-view="profil">🏫 Profil Sekolah</button></li>
+    <div class="menu-group">🗂 Master Data</div>
+    <li><button type="button" class="nav-btn" data-view="guru">👨‍🏫 Data Guru</button></li>
+    <li><button type="button" id="btnIndukSiswa" class="nav-btn" data-view="siswa" style="display:flex; justify-content:space-between; align-items:center;"><span>🎓 Data Siswa</span><span id="panahSiswa">▸</span></button></li>
+    <div id="subMenuSiswa" style="display:none; background:rgba(0,0,0,0.18);">
+      <li><button type="button" class="nav-btn sub" data-view="siswa">• Siswa Aktif</button></li>
+      <li><button type="button" class="nav-btn sub" data-view="mutasi">• Mutasi Keluar / Masuk</button></li>
+      <li><button type="button" class="nav-btn sub" data-view="usia">• Data Usia Siswa</button></li>
+      <li><button type="button" class="nav-btn sub" data-view="agama">• Data Siswa Menurut Agama</button></li>
+      <li><button type="button" class="nav-btn sub" data-view="alumni">• Alumni</button></li>
+    </div>
+    <div class="menu-group">Administrasi</div>
+    <li><button type="button" class="nav-btn" data-view="bukuinduk">📖 Buku Induk</button></li>
+    <li><button type="button" id="btnIndukKartu" class="nav-btn" data-view="kartu" data-kelas="X" style="display:flex; justify-content:space-between; align-items:center;"><span>🪪 Kartu Pelajar</span><span id="panahKartu">▸</span></button></li>
+    <div id="subMenuKartu" style="display:none; background:rgba(0,0,0,0.18);">
+      <li><button type="button" class="nav-btn sub" data-view="kartu" data-kelas="X">• Kelas X</button></li>
+      <li><button type="button" class="nav-btn sub" data-view="kartu" data-kelas="XI">• Kelas XI</button></li>
+      <li><button type="button" class="nav-btn sub" data-view="kartu" data-kelas="XII">• Kelas XII</button></li>
+    </div>
+
+  </ul>
+  <button type="button" id="btnLogout" class="logout-btn">🚪 Keluar</button>
+</div>
+
+<div class="main">
+  <div class="topbar no-print">
+    <h1 id="judulHalaman">Dashboard Admin</h1>
+    <span id="tglHeader" style="font-size:12.5px; color:#64748b;"></span>
+  </div>
+
+  <div class="content">
+    <div class="stats no-print" id="boxStats">
+      <div class="stat-card"><h4>Siswa Aktif</h4><div class="num" id="stSiswa">0</div></div>
+      <div class="stat-card"><h4>Data Guru</h4><div class="num" id="stGuru">0</div></div>
+      <div class="stat-card"><h4>Siswa Mutasi</h4><div class="num" id="stMutasi">0</div></div>
+      <div class="stat-card"><h4>Alumni</h4><div class="num" id="stAlumni">0</div></div>
+    </div>
+
+    <div id="viewSiswa" class="panel">
+      <div class="toolbar no-print">
+        <select id="fKelas">
+          <option value="">Semua kelas</option><option value="X">X</option><option value="XI">XI</option><option value="XII">XII</option>
+        </select>
+        <select id="fJurusan">
+          <option value="">Semua jurusan</option><option value="TKJ">TKJ</option><option value="DPIB">DPIB</option><option value="ATPH">ATPH</option><option value="LDP">LDP</option>
+        </select>
+        <select id="fAgama" style="display:none;">
+          <option value="">Semua agama</option><option value="Islam">Islam</option><option value="Protestan">Protestan</option><option value="Katholik">Katholik</option><option value="Budha">Budha</option><option value="Khonghucu">Khonghucu</option>
+        </select>
+        <select id="fLimit">
+          <option value="10">10 per halaman</option><option value="25">25 per halaman</option><option value="50">50 per halaman</option><option value="100">100 per halaman</option><option value="500">Semua data</option>
+        </select>
+        <input type="text" id="qSiswa" placeholder="Cari nama / NIS / NISN...">
+        <button type="button" id="btnTambahSiswa" class="btn btn-green">+ Tambah siswa</button>
+        <button type="button" id="btnImporSiswa" class="btn btn-green">Impor Excel (CSV)</button>
+        <button type="button" id="btnCsvSiswa" class="btn btn-blue">Unduh Excel (CSV)</button>
+        <button type="button" id="btnBackupSiswa" class="btn btn-gray">Cadangkan data</button>
+        <button type="button" id="btnRestoreSiswa" class="btn btn-amber">Pulihkan cadangan</button>
+        <button type="button" id="btnCetakSiswa" class="btn btn-gray">Cetak</button>
+      </div>
+      <p id="subInfoSiswa" style="font-size:12px; color:#64748b; margin:0 0 8px;"></p>
+      <div style="overflow-x:auto; border:1px solid #e2e8f0; border-radius:6px;">
+        <table style="min-width:2400px; white-space:nowrap;">
+          <thead><tr><th>No</th><th>Nama</th></tr></thead>
+          <tbody id="tbSiswa"></tbody>
+        </table>
+      </div>
+      <div id="paginasiSiswa" class="no-print" style="display:flex; justify-content:space-between; align-items:center; margin-top:12px; font-size:13px;"></div>
+      <input type="file" id="inImporSiswa" accept=".csv" style="display:none">
+      <input type="file" id="inRestoreSiswa" accept=".json" style="display:none">
+    </div>
+
+    <div id="viewGuru" class="panel" style="display:none;">
+      <div class="toolbar no-print">
+        <select id="fStatusGuru">
+          <option value="">Semua Status</option><option value="PNS">PNS</option><option value="PPPK">PPPK</option><option value="PPPK PW">PPPK PW</option>
+        </select>
+        <select id="fLimitGuru">
+          <option value="10">10 per halaman</option><option value="25">25 per halaman</option><option value="50">50 per halaman</option><option value="100">100 per halaman</option>
+        </select>
+        <input type="text" id="qGuru" placeholder="Cari nama / NIP / NUPTK...">
+        <button type="button" id="btnTambahGuru" class="btn btn-green">+ Tambah guru</button>
+        <button type="button" id="btnImporGuru" class="btn btn-green">Impor Guru (CSV)</button>
+        <button type="button" id="btnCsvGuru" class="btn btn-blue">Ekspor (CSV)</button>
+        <button type="button" id="btnBackupGuru" class="btn btn-gray">Cadangkan data guru</button>
+        <button type="button" id="btnRestoreGuru" class="btn btn-amber">Pulihkan cadangan guru</button>
+      </div>
+      <div style="overflow-x:auto; border:1px solid #e2e8f0; border-radius:6px;">
+        <table style="min-width:2300px; white-space:nowrap;">
+          <thead><tr><th>No</th><th>Nama</th></tr></thead>
+          <tbody id="tbGuru"></tbody>
+        </table>
+      </div>
+      <div id="paginasiGuru" class="no-print" style="display:flex; justify-content:space-between; align-items:center; margin-top:12px; font-size:13px;"></div>
+      <input type="file" id="inImporGuru" accept=".csv" style="display:none">
+      <input type="file" id="inRestoreGuru" accept=".json" style="display:none">
+    </div>
+
+    <div id="viewProfil" class="panel" style="display:none;">
+      <h3>Profil Sekolah</h3>
+      <div class="grid-2">
+        <div class="form-row"><label>Nama Sekolah</label><input type="text" id="pNama" value="SMK NEGERI 1 GUNUNG KIJANG"></div>
+        <div class="form-row"><label>NPSN</label><input type="text" id="pNpsn"></div>
+        <div class="form-row"><label>Alamat Sekolah</label><input type="text" id="pAlamat"></div>
+        <div class="form-row"><label>Kepala Sekolah</label><input type="text" id="pKepsek"></div>
+        <div class="form-row"><label>NIP Kepala Sekolah</label><input type="text" id="pNipKepsek"></div>
+        <div class="form-row"><label>Kabupaten / Provinsi</label><input type="text" id="pWilayah" value="Kabupaten Bintan, Provinsi Kepulauan Riau"></div>
+      </div>
+      <button type="button" id="btnSimpanProfil" class="btn btn-green">Simpan profil</button>
+    </div>
+
+    <div id="viewKartu" class="panel" style="display:none;">
+      <div class="toolbar no-print">
+        <b id="labelKartuKelas">Kartu Pelajar</b>
+        <button type="button" id="btnCetakKartu" class="btn btn-green">Cetak sekarang</button>
+      </div>
+      <div id="areaKartu" class="kartu-grid"></div>
+    </div>
+  </div>
+</div>
+
+<div id="modalSiswa" class="modal-overlay">
+  <div class="modal-card" style="width:650px;">
+    <h3 id="judulModalSiswa">Rincian & Buku Induk Siswa</h3>
+    <input type="hidden" id="editIdxSiswa">
+    <div class="grid-2">
+      <div class="form-row"><label>Nama Lengkap</label><input type="text" id="sNama"></div>
+      <div class="form-row"><label>Jenis Kelamin (L/P)</label><select id="sLp"><option value="Laki-laki">Laki-laki</option><option value="Perempuan">Perempuan</option></select></div>
+      <div class="form-row"><label>NIS</label><input type="text" id="sNis"></div>
+      <div class="form-row"><label>NISN</label><input type="text" id="sNisn"></div>
+      <div class="form-row"><label>NIK / No. KK</label><input type="text" id="sNik"></div>
+      <div class="form-row"><label>Tempat Lahir</label><input type="text" id="sTmpLahir"></div>
+      <div class="form-row"><label>Tanggal Lahir</label><input type="text" id="sTglLahir"></div>
+      <div class="form-row"><label>Agama</label><input type="text" id="sAgama"></div>
+      <div class="form-row"><label>Nama Ayah</label><input type="text" id="sAyah"></div>
+      <div class="form-row"><label>Nama Ibu</label><input type="text" id="sIbu"></div>
+      <div class="form-row"><label>Pekerjaan Orang Tua</label><input type="text" id="sKerjaOrtu"></div>
+      <div class="form-row"><label>Penghasilan Orang Tua</label><input type="text" id="sPenghasilan"></div>
+      <div class="form-row"><label>Asal Sekolah</label><input type="text" id="sAsalSekolah"></div>
+      <div class="form-row"><label>No. HP</label><input type="text" id="sHp"></div>
+      <div class="form-row"><label>Kelas</label><select id="sKelas"><option value="X">X</option><option value="XI">XI</option><option value="XII">XII</option></select></div>
+      <div class="form-row"><label>Jurusan</label><input type="text" id="sJurusan"></div>
+      <div class="form-row"><label>Daftar (Sheet)</label><input type="text" id="sSheet"></div>
+      <div class="form-row"><label>Status</label><select id="sStatus"><option value="Aktif">Aktif</option><option value="Lulus">Lulus</option><option value="Keluar">Keluar</option><option value="Pindah">Pindah</option><option value="Mutasi Masuk">Mutasi Masuk</option></select></div>
+      <div class="form-row"><label>Tanggal Mutasi Masuk</label><input type="text" id="sTglMutasi"></div>
+      <div class="form-row"><label>Sekolah Asal Mutasi</label><input type="text" id="sSekolahMutasi"></div>
+    </div>
+    <div class="form-row"><label>Alamat Lengkap</label><input type="text" id="sAlamat"></div>
+    <div class="form-row"><label>Keterangan</label><input type="text" id="sKet"></div>
+    <div class="form-row"><label>Foto Siswa</label><input type="file" id="sFoto" accept="image/*"></div>
+    <button type="button" id="btnSimpanSiswa" class="btn btn-green">Simpan</button>
+    <button type="button" id="btnHapusSiswaModal" class="btn btn-red" style="display:none;">Hapus siswa</button>
+    <button type="button" id="btnBatalSiswa" class="btn btn-gray">Batal</button>
+  </div>
+</div>
+
+<!-- MODAL GURU -->
+<div id="modalGuru" class="modal-overlay">
+  <div class="modal-card" style="width:650px;">
+    <h3 id="judulModalGuru">Rincian & Data Kepegawaian Guru</h3>
+    <input type="hidden" id="editIdxGuru">
+    <div class="grid-2">
+      <div class="form-row"><label>Nama Lengkap</label><input type="text" id="gNama"></div>
+      <div class="form-row"><label>Status Kepegawaian</label><input type="text" id="gStatus"></div>
+      <div class="form-row"><label>NIP</label><input type="text" id="gNip"></div>
+      <div class="form-row"><label>NIK</label><input type="text" id="gNik"></div>
+      <div class="form-row"><label>NUPTK</label><input type="text" id="gNuptk"></div>
+      <div class="form-row"><label>Pangkat / Golongan</label><input type="text" id="gPangkat"></div>
+      <div class="form-row"><label>Jabatan</label><input type="text" id="gJabatan"></div>
+      <div class="form-row"><label>Jabatan Di Sekolah</label><input type="text" id="gJabSekolah"></div>
+      <div class="form-row"><label>Jenis Kelamin (P/L)</label><select id="gPl"><option value="Perempuan">Perempuan</option><option value="Laki-laki">Laki-laki</option></select></div>
+      <div class="form-row"><label>Agama</label><input type="text" id="gAgama"></div>
+      <div class="form-row"><label>Tempat Lahir</label><input type="text" id="gTmpLahir"></div>
+      <div class="form-row"><label>Tanggal Lahir</label><input type="text" id="gTglLahir"></div>
+      <div class="form-row"><label>Pendidikan (BKN)</label><input type="text" id="gPendidikan"></div>
+      <div class="form-row"><label>No. HP</label><input type="text" id="gHp"></div>
+      <div class="form-row"><label>Jalan / Perumahan</label><input type="text" id="gJalan"></div>
+      <div class="form-row"><label>RT / RW</label><input type="text" id="gRtRw"></div>
+      <div class="form-row"><label>Desa / Kelurahan</label><input type="text" id="gDesa"></div>
+      <div class="form-row"><label>Kecamatan</label><input type="text" id="gKec"></div>
+      <div class="form-row"><label>Kabupaten / Kota</label><input type="text" id="gKab"></div>
+      <div class="form-row"><label>Provinsi</label><input type="text" id="gProv"></div>
+      <div class="form-row"><label>NPWP</label><input type="text" id="gNpwp"></div>
+      <div class="form-row"><label>Foto Guru</label><input type="file" id="gFoto" accept="image/*"></div>
+    </div>
+    <button type="button" id="btnSimpanGuru" class="btn btn-green">Simpan</button>
+    <button type="button" id="btnHapusGuruModal" class="btn btn-red" style="display:none;">Hapus guru</button>
+    <button type="button" id="btnBatalGuru" class="btn btn-gray">Batal</button>
+  </div>
+</div>
+
+<!-- MODAL EDIT PROFIL ADMIN -->
+<div id="modalAdmin" class="modal-overlay">
+  <div class="modal-card">
+    <h3>Edit Profil Admin</h3>
+    <div class="form-row"><label>Nama Admin</label><input type="text" id="aNama"></div>
+    <div class="form-row"><label>Foto Profil</label><input type="file" id="aFoto" accept="image/*"></div>
+    <button type="button" id="btnSimpanAdmin" class="btn btn-green">Simpan</button>
+    <button type="button" id="btnBatalAdmin" class="btn btn-gray">Batal</button>
+  </div>
+</div>
+<!-- MODAL PRINT PREVIEW DI DALAM APLIKASI -->
+<div id="modalPrintPreview" class="modal-overlay no-print" style="z-index:10000;">
+  <div class="modal-card" style="width:90%; height:90vh; display:flex; flex-direction:column; padding:15px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #e2e8f0; padding-bottom:10px; margin-bottom:10px;">
+      <h3 style="margin:0; border:none; padding:0;">🖨️ Pratinjau Cetak (Print Preview)</h3>
+      <button type="button" id="btnTutupPreview" class="btn btn-red">✖ Tutup Pratinjau</button>
+    </div>
+    <iframe id="framePdfPreview" style="flex:1; width:100%; border:1px solid #cbd5e1; border-radius:6px;"></iframe>
+  </div>
+</div>
+
+<script src="app.js"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", function() {
+    const grupMenu = [
+      { btn: "btnIndukSiswa", sub: "subMenuSiswa", panah: "panahSiswa" },
+      { btn: "btnIndukKartu", sub: "subMenuKartu", panah: "panahKartu" }
+    ];
+
+    grupMenu.forEach(item => {
+      const b = document.getElementById(item.btn);
+      const s = document.getElementById(item.sub);
+      const p = document.getElementById(item.panah);
+      if (b && s) {
+        b.addEventListener("click", function() {
+          const buka = s.style.display === "block";
+          s.style.display = buka ? "none" : "block";
+          if (p) p.innerText = buka ? "▸" : "▾";
+        });
+      }
+    });
+
+    document.querySelectorAll(".nav-btn:not(#btnIndukSiswa):not(#btnIndukKartu):not(.sub)").forEach(m => {
+      m.addEventListener("click", function() {
+        grupMenu.forEach(item => {
+          const s = document.getElementById(item.sub);
+          const p = document.getElementById(item.panah);
+          if (s) s.style.display = "none";
+          if (p) p.innerText = "▸";
+        });
+      });
+    });
+  });
+</script>
+</body>
+</html>
