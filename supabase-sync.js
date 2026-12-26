@@ -1,17 +1,23 @@
 (function() {
   const SUPABASE_URL = 'https://' + 'fslryzhavftwumwglek.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_jVpCDZUMgS40S5awrGFGsg_rLQ1QzJb';
+  const API_ENDPOINT = SUPABASE_URL + '/rest/v1/app_storage';
+
+  const headers = {
+    'apikey': SUPABASE_KEY,
+    'Authorization': 'Bearer ' + SUPABASE_KEY,
+    'Content-Type': 'application/json',
+    'Prefer': 'resolution=merge-duplicates'
+  };
 
   const origSetItem = localStorage.setItem.bind(localStorage);
   const origRemoveItem = localStorage.removeItem.bind(localStorage);
 
   async function initCloudSync() {
-    if (!window.supabase) return;
-    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
     try {
-      const { data, error } = await sb.from('app_storage').select('key, value');
-      if (!error && data && data.length > 0) {
+      const res = await fetch(API_ENDPOINT + '?select=key,value', { headers });
+      if (res.ok) {
+        const data = await res.json();
         let changed = false;
         data.forEach(row => {
           if (localStorage.getItem(row.key) !== row.value) {
@@ -26,23 +32,28 @@
         }
       }
     } catch (e) {
-      console.error('Gagal memuat data cloud:', e);
+      console.error('Gagal memuat data Supabase:', e);
     }
 
     localStorage.setItem = function(key, value) {
       origSetItem(key, value);
-      sb.from('app_storage').upsert({
-        key: key,
-        value: String(value),
-        updated_at: new Date().toISOString()
-      }).then(({ error }) => {
-        if (error) console.error('Gagal simpan ke cloud:', error);
-      });
+      fetch(API_ENDPOINT, {
+        method: 'POST',
+        headers: headers,
+        body: JSON.stringify({
+          key: key,
+          value: String(value),
+          updated_at: new Date().toISOString()
+        })
+      }).catch(err => console.error('Gagal simpan ke Supabase:', err));
     };
 
     localStorage.removeItem = function(key) {
       origRemoveItem(key);
-      sb.from('app_storage').delete().eq('key', key);
+      fetch(API_ENDPOINT + '?key=eq.' + encodeURIComponent(key), {
+        method: 'DELETE',
+        headers: headers
+      }).catch(err => console.error('Gagal hapus di Supabase:', err));
     };
   }
 
